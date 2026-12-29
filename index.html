@@ -28,16 +28,16 @@ img{max-width:100%}
 /* Layout: single phone column. Today (the oak + today at a glance), then Plan, Fitness, Goals, Calendar. */
 :root{
   --bg:#EDF1EC; --surface:#FFFFFF; --ink:#141A15; --muted:#5B685D; --line:#D3DCD3;
-  --accent:#2E6B3A; --accent-ink:#FFFFFF; --accent-soft:#DCEBDD; --good:#2B8A3E; --good-soft:#DDF2E1; --leaf0:#3F8A47; --leaf1:#5DA35A; --leaf2:#2F6E3A; --leafd0:#9A9A4E; --leafd1:#B39B55; --leafd2:#7E7A3E; --bark:#6B4A2E; --bark-dk:#4E3420; --soil:#8B6A48; --soil-dk:#6E5236; --sky:#E1EEE3; --acorn:#9B6A35; --cap:#5E4128; --acorn-hi:#CF9A5C; --acorn-dk:#5F3B1A; --cap-hi:#8E6E48; --cap-dk:#35231A; --pebble:#A9998A; --c-routine:#6F7C90; --c-job:#B86E0A; --c-fitness:#D9480F; --c-study:#12806F; --c-project:#6A4BD1; --c-rest:#4566A0; --c-other:#7F8896; --c-family:#B8457A; --owl:#8A5A33; --owl-dark:#5E3B20; --owl-belly:#F3E2C6; --beak:#E8A33A; --eye:#FFFFFF; --egg:#EFE6D6; --egg-spot:#C9B79A;
+  --accent:#2E6B3A; --accent-ink:#FFFFFF; --c-pull:#B85F1C; --c-pull-ink:#FFFFFF; --accent-soft:#DCEBDD; --good:#2B8A3E; --good-soft:#DDF2E1; --leaf0:#3F8A47; --leaf1:#5DA35A; --leaf2:#2F6E3A; --leafd0:#9A9A4E; --leafd1:#B39B55; --leafd2:#7E7A3E; --bark:#6B4A2E; --bark-dk:#4E3420; --soil:#8B6A48; --soil-dk:#6E5236; --sky:#E1EEE3; --acorn:#9B6A35; --cap:#5E4128; --acorn-hi:#CF9A5C; --acorn-dk:#5F3B1A; --cap-hi:#8E6E48; --cap-dk:#35231A; --pebble:#A9998A; --c-routine:#6F7C90; --c-job:#B86E0A; --c-fitness:#D9480F; --c-study:#12806F; --c-project:#6A4BD1; --c-rest:#4566A0; --c-other:#7F8896; --c-family:#B8457A; --owl:#8A5A33; --owl-dark:#5E3B20; --owl-belly:#F3E2C6; --beak:#E8A33A; --eye:#FFFFFF; --egg:#EFE6D6; --egg-spot:#C9B79A;
   --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E120F; --surface:#171D18; --ink:#E7EDE7; --muted:#93A194; --line:#28322A;
-  --accent:#7CC489; --accent-ink:#0B1A0E; --accent-soft:#1C3021; --good:#5FCB72; --good-soft:#18301D; --leaf0:#4E9B57; --leaf1:#6DB868; --leaf2:#3A7D45; --leafd0:#8E8C4C; --leafd1:#A38E52; --leafd2:#6E6B3B; --bark:#8A6440; --bark-dk:#5F4229; --soil:#6E5438; --soil-dk:#523E29; --sky:#16241A; --acorn:#B9874E; --cap:#7C5A38; --acorn-hi:#E2B477; --acorn-dk:#7E5428; --cap-hi:#A9845B; --cap-dk:#4A3322; --pebble:#7D7468; --c-routine:#9AA6BA; --c-job:#F0A43C; --c-fitness:#FF7A3D; --c-study:#3CC2B2; --c-project:#A28AF5; --c-rest:#7F9DD6; --c-other:#A3ACBA; --c-family:#EE85B0; --owl:#B98252; --owl-dark:#7C5330; --owl-belly:#F0DCBB; --beak:#F2B04A; --eye:#FFFFFF; --egg:#E6DCCB; --egg-spot:#A8957A; color-scheme:dark}}
+  --accent:#7CC489; --accent-ink:#0B1A0E; --c-pull:#E8A15A; --c-pull-ink:#1E1206; --accent-soft:#1C3021; --good:#5FCB72; --good-soft:#18301D; --leaf0:#4E9B57; --leaf1:#6DB868; --leaf2:#3A7D45; --leafd0:#8E8C4C; --leafd1:#A38E52; --leafd2:#6E6B3B; --bark:#8A6440; --bark-dk:#5F4229; --soil:#6E5438; --soil-dk:#523E29; --sky:#16241A; --acorn:#B9874E; --cap:#7C5A38; --acorn-hi:#E2B477; --acorn-dk:#7E5428; --cap-hi:#A9845B; --cap-dk:#4A3322; --pebble:#7D7468; --c-routine:#9AA6BA; --c-job:#F0A43C; --c-fitness:#FF7A3D; --c-study:#3CC2B2; --c-project:#A28AF5; --c-rest:#7F9DD6; --c-other:#A3ACBA; --c-family:#EE85B0; --owl:#B98252; --owl-dark:#7C5330; --owl-belly:#F0DCBB; --beak:#F2B04A; --eye:#FFFFFF; --egg:#E6DCCB; --egg-spot:#A8957A; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E120F; --surface:#171D18; --ink:#E7EDE7; --muted:#93A194; --line:#28322A;
-  --accent:#7CC489; --accent-ink:#0B1A0E; --accent-soft:#1C3021; --good:#5FCB72; --good-soft:#18301D; --leaf0:#4E9B57; --leaf1:#6DB868; --leaf2:#3A7D45; --leafd0:#8E8C4C; --leafd1:#A38E52; --leafd2:#6E6B3B; --bark:#8A6440; --bark-dk:#5F4229; --soil:#6E5438; --soil-dk:#523E29; --sky:#16241A; --acorn:#B9874E; --cap:#7C5A38; --acorn-hi:#E2B477; --acorn-dk:#7E5428; --cap-hi:#A9845B; --cap-dk:#4A3322; --pebble:#7D7468; --c-routine:#9AA6BA; --c-job:#F0A43C; --c-fitness:#FF7A3D; --c-study:#3CC2B2; --c-project:#A28AF5; --c-rest:#7F9DD6; --c-other:#A3ACBA; --c-family:#EE85B0; --owl:#B98252; --owl-dark:#7C5330; --owl-belly:#F0DCBB; --beak:#F2B04A; --eye:#FFFFFF; --egg:#E6DCCB; --egg-spot:#A8957A; color-scheme:dark}
+  --accent:#7CC489; --accent-ink:#0B1A0E; --c-pull:#E8A15A; --c-pull-ink:#1E1206; --accent-soft:#1C3021; --good:#5FCB72; --good-soft:#18301D; --leaf0:#4E9B57; --leaf1:#6DB868; --leaf2:#3A7D45; --leafd0:#8E8C4C; --leafd1:#A38E52; --leafd2:#6E6B3B; --bark:#8A6440; --bark-dk:#5F4229; --soil:#6E5438; --soil-dk:#523E29; --sky:#16241A; --acorn:#B9874E; --cap:#7C5A38; --acorn-hi:#E2B477; --acorn-dk:#7E5428; --cap-hi:#A9845B; --cap-dk:#4A3322; --pebble:#7D7468; --c-routine:#9AA6BA; --c-job:#F0A43C; --c-fitness:#FF7A3D; --c-study:#3CC2B2; --c-project:#A28AF5; --c-rest:#7F9DD6; --c-other:#A3ACBA; --c-family:#EE85B0; --owl:#B98252; --owl-dark:#7C5330; --owl-belly:#F0DCBB; --beak:#F2B04A; --eye:#FFFFFF; --egg:#E6DCCB; --egg-spot:#A8957A; color-scheme:dark}
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
@@ -162,7 +162,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .bchk:checked{background:var(--good);border-color:var(--good)}
 .bchk:checked::after{content:"";width:6px;height:11px;border:solid var(--surface);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
 .bchk:disabled{opacity:.4;cursor:default}
-.btime{flex:none;width:60px;display:flex;flex-direction:column;font-variant-numeric:tabular-nums;padding-top:3px}
+.btime{flex:none;width:68px;white-space:nowrap;display:flex;flex-direction:column;font-variant-numeric:tabular-nums;padding-top:3px}
 .btime b{font-size:.82rem}.btime span{font-size:.75rem;color:var(--muted)}
 .bbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:2px 0;color:var(--ink);cursor:pointer;font:inherit}
 .bt{font-weight:700;overflow-wrap:anywhere}
@@ -293,7 +293,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .day.plan{box-shadow:inset 0 0 0 1px var(--line)}
 .day.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .day.done{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.day.done.pull{background:var(--ink);color:var(--surface)}
+.day.done.pull{background:var(--c-pull);color:var(--c-pull-ink)}
 .day.done.legs{background:var(--good);color:var(--surface)}
 .day .tag{font:700 .58rem var(--display);letter-spacing:.06em;text-transform:uppercase;line-height:1}
 .wk{display:flex;align-items:center;justify-content:center;font:700 .78rem var(--display);color:var(--muted);border-radius:9px}
@@ -640,7 +640,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <div class="cal" id="cal"></div>
     <div class="legend">
       <span><i style="background:var(--accent)"></i>Push</span>
-      <span><i style="background:var(--ink)"></i>Pull</span>
+      <span><i style="background:var(--c-pull)"></i>Pull</span>
       <span><i style="background:var(--good)"></i>Legs</span>
       <span><i style="background:var(--c-study)"></i>Hike</span>
       <span><i style="background:var(--c-rest)"></i>Run</span>
@@ -707,7 +707,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.12";
+const APP_VERSION="2.13";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
