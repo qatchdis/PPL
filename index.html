@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#EDF1EC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E120F" media="(prefers-color-scheme: dark)">
@@ -283,6 +283,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .td-edit{width:100%;min-width:0;min-height:38px;padding:6px 10px;border:1px solid var(--accent);border-radius:8px;background:var(--bg);color:var(--ink);font:500 16px var(--body)}
 .td-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px}
 .td-empty{color:var(--muted);font-size:.9rem;padding:6px 0}
+.sync-form{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.sync-err{color:#C0392B}
 .ghost{font:600 .85rem var(--body);border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:9px;padding:7px 12px;cursor:pointer}
 .hist{display:flex;flex-direction:column;border:0;border-radius:14px;background:var(--surface);overflow:hidden}
 .hrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center;font-size:.9rem}
@@ -418,8 +420,31 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         </div>
         <div class="note">This adds only the stretch reminder, so your gym reminders won't double up. iPhone: open the downloaded file and tap Add All.</div>
       </div>
-      <h3 class="set-h">Backup</h3>
-      <div class="note">Your data lives only in this app on this phone. Oak reminds you to back up once a week. Save the file to iCloud Drive, and Restore backup brings everything back if you lose the app or switch phones.</div>
+      <h3 class="set-h">Sync and backup</h3>
+      <div id="syncOut">
+        <div class="note">Sign in to back up Oak automatically and keep your Home Screen widget up to date. Your data stays private to your account.</div>
+        <form class="sync-form" id="syncForm" novalidate>
+          <div class="fld"><label for="syncEmail">Email</label><input id="syncEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+          <div class="fld"><label for="syncPass">Password</label><input id="syncPass" type="password" autocomplete="current-password" minlength="6"></div>
+          <div class="note sync-err" id="syncErr" role="alert" hidden></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="primary" type="submit" id="syncIn" style="width:auto;flex:1">Sign in</button>
+            <button class="ghost" type="button" id="syncNew">Create account</button>
+          </div>
+          <button class="linkbtn" type="button" id="syncForgot" style="align-self:flex-start">Forgot password?</button>
+        </form>
+      </div>
+      <div id="syncIn2" hidden>
+        <div class="note" id="syncWho" style="color:var(--ink)"></div>
+        <div class="note num" id="syncWhen"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="ghost" type="button" id="syncNow">Sync now</button>
+          <button class="ghost" type="button" id="syncOutBtn">Sign out</button>
+        </div>
+        <div class="note">Widget code: <b class="num" id="syncWid"></b> <button class="linkbtn" type="button" id="syncCopy">Copy</button></div>
+      </div>
+      <h3 class="set-h">Backup file</h3>
+      <div class="note">You can also save a copy as a file to iCloud Drive. Restore backup brings it back.</div>
       <div class="note num" id="bkLast"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="ghost" id="exportBtn">Save backup</button>
@@ -729,7 +754,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.18";
+const APP_VERSION="2.19";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
@@ -1494,16 +1519,114 @@ function renderToday(){
   let prev=null; try{prev=localStorage.getItem("ppl.oakStage2")}catch(e){}
   if(prev!==null&&o.stage>+prev){toast(`Your oak grew into a ${OAK[o.stage].n}!`);oakGrewAt=Date.now();const a=$("oakArt");a.classList.remove("grow");void a.offsetWidth;a.classList.add("grow");setTimeout(()=>a.classList.remove("grow"),1300)}
   try{localStorage.setItem("ppl.oakStage2",String(o.stage))}catch(e){}
+  syPushSummary(false);
 }
 // ---- Backup: one tap opens the share sheet (Save to Files / iCloud Drive); weekly reminder on Today ----
 const BK_KEY="ppl.lastBackup", BK_SNOOZE="ppl.backupSnooze";
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+// ---- Sync: Firebase sign-in (email + password) and Firestore, by their REST APIs ----
+// Each synced key is 1 document under users/{uid}/store. The widget reads a small public summary at widget/{wid}.
+const FB={key:"AIzaSyCOuwWBSBQL0Aa4QDikp3IWibxdJi-tAXY",project:"oakk-3ea47"};
+const FS=`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents`;
+const SYNC_KEYS=["ppl.sessions.v1","ppl.stretch.v1","ppl.acts.v1","ppl.todos.v1","ppl.goals.v1","ppl.reminders.v1","ppl.daily.v1","ppl.tabOrder"];
+const SY_KEY="ppl.sync.v1";
+let sy=(()=>{try{return JSON.parse(localStorage.getItem(SY_KEY)||"null")||{}}catch(e){return {}}})();
+sy.at=sy.at||{};
+let syToken=null, syTokenExp=0, syApplying=false, syTimer=null, syBusy=false, sySumLast="";
+const syDirty=new Set();
+const sySave=()=>{try{syApplying=true;localStorage.setItem(SY_KEY,JSON.stringify(sy))}catch(e){}finally{syApplying=false}};
+const docId=k=>k.replace(/\./g,"_");
+{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(this===window.localStorage&&!syApplying&&SYNC_KEYS.includes(k)){sy.at[k]=Date.now();sySave();syDirty.add(k);syQueue()}}}
+function syQueue(){if(!sy.uid)return;clearTimeout(syTimer);syTimer=setTimeout(()=>syPush().catch(()=>{}),2000)}
+function syErrText(e){const m=String(e&&e.message||e);
+  if(/EMAIL_EXISTS/.test(m))return "There's already an account with that email. Tap Sign in.";
+  if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m))return "That email and password don't match.";
+  if(/WEAK_PASSWORD/.test(m))return "Use a password of 6 or more characters.";
+  if(/INVALID_EMAIL|MISSING_EMAIL/.test(m))return "Check the email address.";
+  if(/MISSING_PASSWORD/.test(m))return "Enter your password.";
+  if(/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(m))return "Email sign-in isn't turned on in Firebase yet (Authentication > Sign-in method > Email/Password).";
+  if(/PERMISSION_DENIED|403/.test(m))return "Firebase blocked the database. Check that Firestore is created and the rules are published.";
+  if(/TOO_MANY_ATTEMPTS/.test(m))return "Too many tries. Wait a few minutes.";
+  if(/Failed to fetch|NetworkError|Load failed/.test(m))return "No connection. Try again when you're online.";
+  return "Something went wrong: "+m.slice(0,120)}
+async function syAuth(path,body){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/${path}?key=${FB.key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error&&j.error.message||("HTTP "+r.status));return j}
+async function syIdToken(){
+  if(syToken&&Date.now()<syTokenExp-60000)return syToken;
+  if(!sy.refresh)throw new Error("signed out");
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.key}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(sy.refresh)});
+  const j=await r.json().catch(()=>({}));if(!r.ok){if(/TOKEN_EXPIRED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|USER_DISABLED/.test(j.error&&j.error.message||"")){syForget();renderSync()}throw new Error(j.error&&j.error.message||"HTTP "+r.status)}
+  syToken=j.id_token;syTokenExp=Date.now()+(+j.expires_in||3600)*1000;if(j.refresh_token&&j.refresh_token!==sy.refresh){sy.refresh=j.refresh_token;sySave()}return syToken}
+async function syFetch(url,opt={}){const t=await syIdToken();const r=await fetch(url,{...opt,headers:{"Content-Type":"application/json",...(opt.headers||{}),Authorization:"Bearer "+t}});
+  if(!r.ok&&r.status!==404){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.status)||("HTTP "+r.status))}return r}
+const syDoc=(json,at,extra={})=>JSON.stringify({fields:{json:{stringValue:json},at:{integerValue:String(at)},...extra}});
+async function syPush(){
+  if(!sy.uid||syBusy)return;syBusy=true;
+  try{for(const k of [...syDirty]){const v=localStorage.getItem(k);if(v==null){syDirty.delete(k);continue}
+      await syFetch(`${FS}/users/${sy.uid}/store/${docId(k)}`,{method:"PATCH",body:syDoc(v,sy.at[k]||Date.now())});syDirty.delete(k)}
+    sy.last=Date.now();sySave();renderSync()}
+  finally{syBusy=false}}
+// merge 2 copies of 1 key the first time a phone signs in to an account that already has data
+function syMerge(k,loc,rem){
+  const L=(()=>{try{return JSON.parse(loc)}catch(e){return null}})(),Rm=(()=>{try{return JSON.parse(rem)}catch(e){return null}})();
+  if(L==null)return rem; if(Rm==null)return loc;
+  const byId=(a,b)=>{const m=new Map();[...b,...a].forEach(x=>{if(x&&x.id!=null)m.set(x.id,x)});return [...m.values()]};
+  if(k==="ppl.sessions.v1"){const o={...Rm};Object.entries(L).forEach(([id,x])=>{const y=o[id];if(!y||((x.finishedAt||x.lastAt||0)>=(y.finishedAt||y.lastAt||0)))o[id]=x});return JSON.stringify(o)}
+  if(k==="ppl.stretch.v1"&&Array.isArray(L)&&Array.isArray(Rm))return JSON.stringify([...new Set([...Rm,...L])].sort());
+  if((k==="ppl.acts.v1"||k==="ppl.todos.v1")&&Array.isArray(L)&&Array.isArray(Rm))return JSON.stringify(byId(L,Rm));
+  if(k==="ppl.goals.v1")return JSON.stringify({...Rm,...L});
+  if(k==="ppl.daily.v1")return JSON.stringify({...Rm,days:{...(Rm.days||{}),...(L.days||{})},dayTpl:{...(Rm.dayTpl||{}),...(L.dayTpl||{})}});
+  return rem}
+// pull: newer copies from the account replace this phone's; returns true if anything here changed
+async function syPull(){
+  if(!sy.uid)return false;
+  const r=await syFetch(`${FS}/users/${sy.uid}/store?pageSize=50`);const j=r.status===404?{}:await r.json();
+  const remote={};(j.documents||[]).forEach(d=>{const id=d.name.split("/").pop();remote[id]={json:d.fields&&d.fields.json&&d.fields.json.stringValue,at:+(d.fields&&d.fields.at&&d.fields.at.integerValue||0)}});
+  if(remote.meta&&remote.meta.json){try{const m=JSON.parse(remote.meta.json);if(m.wid&&m.wid!==sy.wid){sy.wid=m.wid}}catch(e){}}
+  if(!sy.wid){const b=new Uint8Array(15);crypto.getRandomValues(b);sy.wid=[...b].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("");
+    await syFetch(`${FS}/users/${sy.uid}/store/meta`,{method:"PATCH",body:syDoc(JSON.stringify({wid:sy.wid}),Date.now())})}
+  let changed=false;
+  for(const k of SYNC_KEYS){const rm=remote[docId(k)],loc=localStorage.getItem(k);
+    if(!rm||rm.json==null){if(loc!=null){sy.at[k]=sy.at[k]||Date.now();syDirty.add(k)}continue}
+    if(!sy.merged&&loc!=null&&loc!==rm.json){const m=syMerge(k,loc,rm.json);syApplying=true;try{localStorage.setItem(k,m)}finally{syApplying=false}sy.at[k]=Date.now();syDirty.add(k);changed=changed||m!==loc;continue}
+    if(loc==null||rm.at>(sy.at[k]||0)){if(loc!==rm.json){syApplying=true;try{localStorage.setItem(k,rm.json)}finally{syApplying=false};changed=true}sy.at[k]=rm.at}
+    else if(rm.at<(sy.at[k]||0)&&loc!==rm.json)syDirty.add(k)}
+  sy.merged=true;sySave();await syPush();return changed}
+async function sySync(manual){
+  if(!sy.uid)return;
+  try{const changed=await syPull();sy.last=Date.now();sySave();
+    if(changed){toast("Synced from your account");setTimeout(()=>location.reload(),600);return}
+    syPushSummary(true);renderSync();if(manual)toast("Synced")}
+  catch(e){renderSync();if(manual)toast(syErrText(e))}}
+function syForget(){sy={at:{}};syToken=null;syDirty.clear();sySave()}
+async function sySignIn(create){
+  const email=$("syncEmail").value.trim(),pass=$("syncPass").value,err=$("syncErr");err.hidden=true;
+  if(!email||!pass){err.textContent=!email?"Enter your email.":"Enter your password.";err.hidden=false;return}
+  $("syncIn").disabled=$("syncNew").disabled=true;
+  try{const j=await syAuth(create?"accounts:signUp":"accounts:signInWithPassword",{email,password:pass,returnSecureToken:true});
+    sy={at:sy.at||{},uid:j.localId,email:j.email,refresh:j.refreshToken,merged:false};syToken=j.idToken;syTokenExp=Date.now()+(+j.expiresIn||3600)*1000;sySave();
+    $("syncPass").value="";toast(create?"Account created. Syncing...":"Signed in. Syncing...");renderSync();await sySync(false)}
+  catch(e){err.textContent=syErrText(e);err.hidden=false}
+  finally{$("syncIn").disabled=$("syncNew").disabled=false}}
+// the widget's public summary: no names, notes or to-dos, only the tree and today's three check-ins
+function sySummary(){const o=oakState(),items=dayItems(TODAY).filter(i=>!i.moved);
+  return {v:1,date:TODAY,stage:o.stage,stageName:OAK[o.stage].n,health:o.health,prog:Math.round((o.prog||0)*100)/100,growth:Math.min(10,o.today.total),streak:o.streak,rings:o.rings,
+    plan:{done:items.filter(i=>i.done).length,total:items.length},workout:moveDays().has(TODAY),stretch:stretchDays.includes(TODAY)}}
+let sySumTimer=null;
+function syPushSummary(now){if(!sy.uid||!sy.wid)return;clearTimeout(sySumTimer);sySumTimer=setTimeout(async()=>{
+  try{const s=JSON.stringify(sySummary());if(s===sySumLast)return;
+    await syFetch(`${FS}/widget/${sy.wid}`,{method:"PATCH",body:syDoc(s,Date.now(),{owner:{stringValue:sy.uid}})});sySumLast=s}catch(e){}},now?0:2500)}
+function renderSync(){if(!$("syncOut"))return;const on=!!sy.uid;$("syncOut").hidden=on;$("syncIn2").hidden=!on;
+  if(on){$("syncWho").textContent="Signed in as "+(sy.email||"your account")+". Oak backs up by itself.";
+    const m=sy.last?Math.round((Date.now()-sy.last)/60000):null;$("syncWhen").textContent=m==null?"Not synced yet.":m<1?"Last synced just now.":m<60?`Last synced ${m} min ago.`:`Last synced ${new Date(sy.last).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`;
+    $("syncWid").textContent=sy.wid||"(after the first sync)"}}
 function hasAnyData(){return todos.length>0||acts.length>0||Object.keys(sessions).length>0||stretchDays.length>0||Object.keys(dyDays).length>0||Object.values(goalState).some(Boolean)}
 function renderBackup(){
   const last=+lsGet(BK_KEY)||0, snooze=+lsGet(BK_SNOOZE)||0, now=Date.now(), days=last?Math.floor((now-last)/864e5):null;
   $("bkLast").textContent=last?`Last backup: ${days===0?"today":days===1?"yesterday":days+" days ago"} (${new Date(last).toLocaleDateString(undefined,{month:"short",day:"numeric"})})`:"No backup yet.";
-  const due=hasAnyData()&&(!last||now-last>=7*864e5)&&now>=snooze;
+  const synced=!!sy.uid&&sy.last&&now-sy.last<7*864e5;
+  const due=!synced&&hasAnyData()&&(!last||now-last>=7*864e5)&&now>=snooze;
   $("bkNudge").hidden=!due;
   if(due) $("bkNudgeText").textContent=last?`It's been ${days} days. One tap, then choose Save to Files and pick iCloud Drive.`:"You haven't backed up yet. One tap, then choose Save to Files and pick iCloud Drive.";
 }
@@ -1589,7 +1712,7 @@ function renderTabSheet(){
 }
 function moveTab(i,d){const j=i+d;if(j<0||j>=tabOrder.length)return;[tabOrder[i],tabOrder[j]]=[tabOrder[j],tabOrder[i]];saveTabOrder();applyTabOrder();renderTabSheet();
   const btns=[...$("tabOrderList").querySelectorAll("button")];const f=btns[j*2+(d<0?0:1)];if(f&&!f.disabled)f.focus()}
-$("tabEdit").addEventListener("click",()=>{renderTabSheet();renderReminders();renderStretchRem();renderBackup();$("tabSheetBg").hidden=false});
+$("tabEdit").addEventListener("click",()=>{renderTabSheet();renderReminders();renderStretchRem();renderBackup();renderSync();$("tabSheetBg").hidden=false});
 $("tabDone").addEventListener("click",()=>{$("tabSheetBg").hidden=true});
 $("tabReset").addEventListener("click",()=>{tabOrder=[...TAB_DEFAULT];saveTabOrder();applyTabOrder();renderTabSheet();toast("Tabs reset")});
 $("tabSheetBg").addEventListener("click",e=>{if(e.target===$("tabSheetBg"))$("tabSheetBg").hidden=true});
@@ -1832,11 +1955,20 @@ $("finish").addEventListener("click",()=>{
   if(s.done&&Date.now()-oakGrewAt>800) toast(`${PLAN[current].name} day logged. +3 growth for your oak.`);
 });
 
+$("syncForm").addEventListener("submit",e=>{e.preventDefault();sySignIn(false)});
+$("syncNew").addEventListener("click",()=>{$("syncPass").setAttribute("autocomplete","new-password");sySignIn(true)});
+$("syncForgot").addEventListener("click",async()=>{const email=$("syncEmail").value.trim(),err=$("syncErr");if(!email){err.textContent="Enter your email first, then tap Forgot password.";err.hidden=false;return}
+  try{await syAuth("accounts:sendOobCode",{requestType:"PASSWORD_RESET",email});err.hidden=true;toast("Check your email for a reset link")}catch(e){err.textContent=syErrText(e);err.hidden=false}});
+$("syncNow").addEventListener("click",()=>sySync(true));
+$("syncOutBtn").addEventListener("click",()=>{syForget();renderSync();renderBackup();toast("Signed out. Your data stays on this phone.")});
+$("syncCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(sy.wid||"");toast("Widget code copied")}catch(e){toast("Couldn't copy. Select the code and copy it.")}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&sy.uid&&(!sy.last||Date.now()-sy.last>60000))sySync(false)});
 // boot
 sessions=loadLocal();
 current=nextDay();
 renderAll();
 applyTabOrder();
+if(sy.uid)setTimeout(()=>sySync(false),800);
 
 if("serviceWorker" in navigator){
   // a new version takes over -> reload once so you see it right away
