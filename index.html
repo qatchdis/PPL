@@ -47,7 +47,9 @@ h1{font-size:2.1rem;font-weight:800;text-transform:uppercase;line-height:1}
 h2{font-size:1.25rem;font-weight:700;text-transform:uppercase}
 .eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .num{font-variant-numeric:tabular-nums}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}
+header h1{font-size:1.8rem}
+header .eyebrow:empty,header .eyebrow[hidden]{display:none}
 .stats{display:flex;gap:16px;text-align:right}
 .stat b{display:block;font-family:var(--display);font-size:1.7rem;line-height:1;font-weight:800}
 .stat span{white-space:nowrap;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -240,8 +242,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .act-sum div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;min-width:0}
 .act-sum b{display:block;font:800 1.35rem var(--display);line-height:1.1}
 .act-sum span{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.hdr-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px}
-.hdr-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hdr-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;flex:none}
+.hdr-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab-order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .to-row{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .to-row.first{border-color:var(--accent);background:var(--accent-soft)}
@@ -355,9 +357,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <header>
     <div>
       <div class="eyebrow" id="dateLabel">Today</div>
-      <h1>Oak</h1>
+      <h1 id="pageTitle">Today</h1>
     </div>
-    <button class="ghost hdr-btn" id="tabEdit" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    <button class="ghost hdr-btn" id="tabEdit" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
 
   <div class="sheet-bg" id="tabSheetBg" hidden>
@@ -712,7 +714,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.14";
+const APP_VERSION="2.15";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
@@ -1746,6 +1748,7 @@ function renderActivity(resetForm){
 }
 function showView(v,sub){
   document.querySelectorAll(".view-btn").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.view===v)));
+  $("pageTitle").textContent=({today:"Today",daily:"Plan",fitness:"Fitness",goals:"Goals",cal:"Calendar"})[v]||"Oak"; $("dateLabel").hidden=v!=="today";
   moveInd(true);
   ["today","daily","fitness","goals","cal"].forEach(k=>{$("view-"+k).hidden=k!==v});
   if(v==="fitness"){if(sub)fitSub=sub;showFit()}
