@@ -154,6 +154,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .seg button{font:700 .95rem var(--display);border:0;border-radius:9px;padding:8px;background:transparent;color:var(--muted);cursor:pointer}
 .seg button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 .blocks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.blocks.tl{position:relative;padding-left:22px}
+.blocks.tl .blk:not(.last)::after{content:"";position:absolute;left:-15px;top:28px;bottom:-22px;width:2px;background:var(--line)}
+.blocks.tl .blk{position:relative;border-left:0;padding-left:12px}
+.blocks.tl .blk::before{content:"";position:absolute;left:-20px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--cat);box-shadow:0 0 0 3px var(--bg)}
+.blocks.tl .blk.now::before{width:14px;height:14px;left:-21px;top:15px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent)}
+.blocks.tl .blk.done::before,.blocks.tl .blk.moved::before{opacity:.45}
+.dy-donebar{list-style:none;display:flex;justify-content:center;padding:2px 0}
+.dy-donebar button{min-height:40px}
 .blk{--cat:var(--c-other);display:flex;gap:10px;align-items:stretch;background:var(--surface);border:0;border-left:4px solid var(--cat);border-radius:14px;padding:10px 10px 10px 12px;min-width:0}
 .cat-family{--cat:var(--c-family)}.cat-routine{--cat:var(--c-routine)}.cat-job{--cat:var(--c-job)}.cat-fitness{--cat:var(--c-fitness)}.cat-study{--cat:var(--c-study)}.cat-project{--cat:var(--c-project)}.cat-rest{--cat:var(--c-rest)}
 .blk.now{box-shadow:0 0 0 2px var(--accent)}
@@ -194,17 +202,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tchip{font:700 .9rem var(--display);border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:99px;padding:7px 12px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .tchip.add{border-style:dashed;color:var(--accent)}
-.oak-card{background:var(--surface);border:0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.oak-sky{background:linear-gradient(180deg,var(--sky),var(--surface))}
-.oak-art{display:block;width:100%;height:230px}
+.oak-card{margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;display:flex;flex-direction:column}
+.oak-sky{background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 55%,var(--bg) 100%)}
+.oak-art{display:block;width:100%;height:300px}
 .oak-art svg{width:100%;height:100%;display:block}
-.oak-info{padding:4px 16px 0;display:flex;flex-direction:column;gap:6px}
+.oak-info{padding:2px max(16px,env(safe-area-inset-left,0px)) 0;display:flex;flex-direction:column;gap:6px}
 .oak-msg{font-size:.95rem}
-.oak-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:12px}
-.oak-stats div{padding:10px 6px;text-align:center;min-width:0}
-.oak-stats div+div{border-left:1px solid var(--line)}
-.oak-stats b{display:block;font:800 1.5rem var(--display);line-height:1.05}
-.oak-stats span{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.oak-stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px max(16px,env(safe-area-inset-left,0px)) 0}
+.oak-stats div{display:flex;align-items:baseline;gap:6px;background:var(--surface);border-radius:99px;padding:7px 13px;min-width:0}
+.oak-stats b{font:700 1.05rem var(--display);line-height:1}
+.oak-stats span{font-size:.8rem;color:var(--muted)}
 .tlist{display:flex;flex-direction:column;gap:8px}
 .trow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;width:100%;background:var(--surface);border:0;border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .trow:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -221,6 +228,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .tz-vein{stroke:#FFFFFF;stroke-opacity:.38;fill:none;stroke-linecap:round}.tz-shoot{stroke:var(--leaf2);fill:none;stroke-linecap:round}.tz-grass{stroke:var(--leaf0);stroke-width:1.1;fill:none;stroke-linecap:round;opacity:.85}.tz-furrow{stroke:var(--bark-dk);fill:none;stroke-linecap:round;opacity:.75}.tz-knot{fill:none;stroke:var(--bark-dk);stroke-width:1}.tz-hollow{fill:#2A1C12}.tz-moss{fill:var(--leaf2);opacity:.8}.tz-lit{stroke:#FFFFFF;stroke-opacity:.28;stroke-width:1;fill:none;stroke-linecap:round}.tz-tex{stroke:#000000;stroke-opacity:.18;stroke-width:1;fill:none;stroke-linecap:round}.tz-mush{fill:#EFE6D6}.tz-mcap{fill:#B5532F}
 .tz-br{stroke:var(--bark);fill:none;stroke-linecap:round}
 .tz-root{stroke:var(--bark-dk);fill:none;stroke-linecap:round;stroke-width:4}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.28)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+.pop{animation:pop .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes oakGrow{0%{transform:scale(.8);opacity:.5}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.oak-art.grow svg{animation:oakGrow 1.2s cubic-bezier(.2,1.3,.4,1);transform-origin:50% 92%}
+@keyframes inR{from{opacity:0;transform:translateX(22px)}}@keyframes inL{from{opacity:0;transform:translateX(-22px)}}
+.in-r{animation:inR .32s cubic-bezier(.22,1,.36,1)}.in-l{animation:inL .32s cubic-bezier(.22,1,.36,1)}
+.blk.leaving{opacity:0;transform:translateX(14px) scale(.98);transition:opacity .35s ease,transform .35s ease}
+@media (prefers-reduced-motion:reduce){.pop,.oak-art.grow svg,.in-r,.in-l{animation:none}.blk.leaving{transition:none}}
 @keyframes sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
 .sway{transform-origin:100px 180px;transform-box:view-box;animation:sway 7s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.sway{animation:none}}
@@ -441,9 +456,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <div class="note num" id="oakNext"></div>
       </div>
       <div class="oak-stats">
-        <div><b class="num" id="oakToday">0</b><span>Growth today</span></div>
-        <div><b class="num" id="oakStreak">0</b><span>Day streak</span></div>
-        <div><b class="num" id="oakRings">0</b><span>Rings</span></div>
+        <div><b class="num" id="oakToday">0</b><span>growth today</span></div>
+        <div><b class="num" id="oakStreak">0</b><span>day streak</span></div>
+        <div><b class="num" id="oakRings">0</b><span>rings</span></div>
       </div>
     </section>
     <h2>Today</h2>
@@ -491,7 +506,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <div class="dy-tools"><button class="ghost" id="dyTplDup">Duplicate</button><button class="ghost" id="dyTplDel">Delete schedule</button></div>
     </div>
     <div class="note" id="dyTplNote" hidden>Each new day starts from the schedule set for its weekday. Changing a schedule doesn't touch days you've already started.</div>
-    <ol class="blocks" id="dyList"></ol>
+    <ol class="blocks tl" id="dyList"></ol>
     <div class="dy-tools">
       <button class="primary" id="dyAdd">+ Add block</button>
       <button class="ghost" id="dyArrange">Arrange</button>
@@ -714,7 +729,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.17";
+const APP_VERSION="2.18";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
@@ -1171,7 +1186,7 @@ try{if(!localStorage.getItem("ppl.daily.seed2")){
 }}catch(e){}
 function saveDaily(){try{localStorage.setItem(DY_KEY,JSON.stringify({tpls:dyTpls,days:dyDays,dayTpl:dyDayTpl}))}catch(e){toast("Couldn't save. Your phone's storage may be full.")}}
 let dyTplSel=dyTpls[0].id;
-let dyView=TODAY, dyTab="day", dyArr=false, dyEditing=null, dyConfirmFn=null;
+let dyShowDone=false, dyView=TODAY, dyTab="day", dyArr=false, dyEditing=null, dyConfirmFn=null;
 const dyNewId=()=>"b"+Math.random().toString(36).slice(2,10);
 const dyMin=t=>{if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m};
 const dyDur=(a,b)=>{const s=dyMin(a),e=dyMin(b);if(s==null||e==null||e<=s)return "";const m=e-s,h=Math.floor(m/60),r=m%60;return h?h+" h"+(r?" "+r+" min":""):r+" min"};
@@ -1205,16 +1220,18 @@ function renderDaily(){setTimeout(renderToday,0);
     $("dyEyebrow").textContent=dyView===tk?"Today":dyView===addDays(tk,1)?"Tomorrow":dyView===addDays(tk,-1)?"Yesterday":dyView.slice(0,4);
     $("dyTitle").textContent=new Date(dyView+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
   }else{$("dyEyebrow").textContent="Schedules";$("dyTitle").textContent=selTpl().name}
-  const items=isDay?dayItems(dyView):tplItems();
+  const allItems=isDay?dayItems(dyView):tplItems();
+  const hideDone=isDay&&!dyArr&&!dyShowDone, doneN=isDay?allItems.filter(i=>i.done).length:0;
+  const items=hideDone?allItems.filter(i=>!i.done):allItems;
   if(isDay){
-    const counted=items.filter(i=>!i.moved),done=counted.filter(i=>i.done).length,total=counted.length,pct=total?Math.round(done/total*100):0;
+    const counted=allItems.filter(i=>!i.moved),done=counted.filter(i=>i.done).length,total=counted.length,pct=total?Math.round(done/total*100):0;
     $("dyRing").setAttribute("stroke-dashoffset",String(157.08*(1-pct/100)));
     $("dyPct").textContent=pct+"%"; $("dyCount").textContent=`${done} of ${total} done`;
     const left=counted.filter(i=>!i.done);
     $("dyNextUp").textContent=!total?"Add a block to plan this day.":!left.length?"All done. Nice work.":"Next up: "+left[0].title;
   }
   const list=$("dyList"); list.replaceChildren();
-  if(!items.length) list.append(dyEl("li","dy-empty",isDay?"Nothing planned yet. Add a block to get started.":"Your template is empty. Add the blocks every day should start with."));
+  if(!items.length) list.append(dyEl("li","dy-empty",isDay?(doneN?"Every block is done. Nice work.":"Nothing planned yet. Add a block to get started."):"Your template is empty. Add the blocks every day should start with."));
   items.forEach((it,i)=>{
     const li=dyEl("li","blk cat-"+(DY_CATS[it.cat]?it.cat:"other"));
     if(isDay&&it.done)li.classList.add("done"); if(isDay&&it.moved)li.classList.add("moved");
@@ -1222,7 +1239,8 @@ function renderDaily(){setTimeout(renderToday,0);
     if(isDay){
       const cb=document.createElement("input");cb.type="checkbox";cb.className="bchk";cb.id="dyc-"+it.id;cb.checked=!!it.done;cb.disabled=!!it.moved;
       cb.setAttribute("aria-label","Done: "+(it.title||"block"));
-      cb.addEventListener("change",()=>{dyEditDay(arr=>{const x=arr.find(z=>z.id===it.id);if(x)x.done=cb.checked});if(cb.checked&&dayItems(dyView).filter(z=>!z.moved).every(z=>z.done))toast("Every block done today. Big day.")});
+      cb.addEventListener("change",()=>{const on=cb.checked,apply=()=>{dyEditDay(arr=>{const x=arr.find(z=>z.id===it.id);if(x)x.done=on});if(on&&dayItems(dyView).filter(z=>!z.moved).every(z=>z.done))toast("Every block done today. Big day.")};
+        if(on&&!dyShowDone&&!dyArr&&!matchMedia("(prefers-reduced-motion: reduce)").matches){popEl(cb);setTimeout(()=>li.classList.add("leaving"),180);setTimeout(apply,520)}else{if(on)popEl(cb);apply()}});
       li.append(cb);
     }
     const tc=dyEl("div","btime"); tc.append(dyEl("b",null,it.start?fmtTime(it.start):"Any time")); if(it.end)tc.append(dyEl("span",null,fmtTime(it.end))); li.append(tc);
@@ -1249,6 +1267,9 @@ function renderDaily(){setTimeout(renderToday,0);
     }
     list.append(li);
   });
+  {const b=list.querySelectorAll(".blk");if(b.length)b[b.length-1].classList.add("last")}
+  if(isDay&&!dyArr&&doneN){const bar=dyEl("li","dy-donebar"),b=dyEl("button","linkbtn",dyShowDone?"Hide done":`Show done (${doneN})`);b.type="button";
+    b.addEventListener("click",()=>{dyShowDone=!dyShowDone;renderDaily()});bar.append(b);list.append(bar)}
 }
 function renderTplBar(){
   const t=selTpl();
@@ -1445,7 +1466,7 @@ function oakSVG(st,health,prog){
 function renderToday(){
   if(!$("oakArt")) return;
   const o=oakState(), nx=OAK[o.stage+1];
-  $("oakArt").innerHTML=oakSVG(o.stage,o.health,o.prog);
+  {const svg=oakSVG(o.stage,o.health,o.prog);if($("oakArt").dataset.svg!==svg){$("oakArt").innerHTML=svg;$("oakArt").dataset.svg=svg}}
   $("oakStage").textContent=OAK[o.stage].n+(o.health==="dry"?" · thirsty":o.health==="wilt"?" · drooping":"");
   const t=o.today.total;
   $("oakMsg").textContent=o.total===0?"Plant your acorn. Check off a Plan block, stretch, or log a workout to start growing."
@@ -1471,7 +1492,7 @@ function renderToday(){
     const tt=document.createElement("b");tt.textContent=(r.ok?"✓ ":"")+r.title;const dd=document.createElement("span");dd.className="d";dd.textContent=r.d;
     const pp=document.createElement("span");pp.className="pts num";pp.textContent=r.pts;b.append(tt,pp,dd);list.append(b)});
   let prev=null; try{prev=localStorage.getItem("ppl.oakStage2")}catch(e){}
-  if(prev!==null&&o.stage>+prev){toast(`Your oak grew into a ${OAK[o.stage].n}!`);oakGrewAt=Date.now()}
+  if(prev!==null&&o.stage>+prev){toast(`Your oak grew into a ${OAK[o.stage].n}!`);oakGrewAt=Date.now();const a=$("oakArt");a.classList.remove("grow");void a.offsetWidth;a.classList.add("grow");setTimeout(()=>a.classList.remove("grow"),1300)}
   try{localStorage.setItem("ppl.oakStage2",String(o.stage))}catch(e){}
 }
 // ---- Backup: one tap opens the share sheet (Save to Files / iCloud Drive); weekly reminder on Today ----
@@ -1539,6 +1560,9 @@ let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("sho
 function setNote(m){$("syncNote").textContent=m}
 
 // events
+function popEl(el){if(!el)return;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");el.addEventListener("animationend",()=>el.classList.remove("pop"),{once:true})}
+document.addEventListener("change",e=>{const t=e.target;if(t.type==="checkbox"&&t.checked&&!t.closest(".blk")){const id=t.id;requestAnimationFrame(()=>popEl((id&&document.getElementById(id))||t))}});
+document.addEventListener("click",e=>{const c=e.target.closest(".chk");if(!c)return;const ex=c.dataset.ex,i=c.dataset.i;requestAnimationFrame(()=>{const el=document.querySelector(`.chk[data-ex="${ex}"][data-i="${i}"]`)||c;if(el.getAttribute("aria-pressed")==="true")popEl(el)})});
 $("tdForm").addEventListener("submit",e=>{
   e.preventDefault(); const v=$("tdNew").value.replace(/\s+/g," ").trim(); if(!v) return;
   todos.push({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:v.slice(0,120),done:false,at:Date.now(),doneAt:0});
@@ -1746,7 +1770,11 @@ function renderActivity(resetForm){
     r.append(left,mid,x);h.append(r);
   });
 }
+let curView="today";
 function showView(v,sub){
+  {const order=[...document.querySelectorAll(".view-btn")].map(b=>b.dataset.view),from=order.indexOf(curView),to=order.indexOf(v),el=$("view-"+v);
+   if(el&&from>=0&&to>=0&&from!==to){el.classList.remove("in-r","in-l");void el.offsetWidth;el.classList.add(to>from?"in-r":"in-l");el.addEventListener("animationend",()=>el.classList.remove("in-r","in-l"),{once:true})}
+   curView=v}
   document.querySelectorAll(".view-btn").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.view===v)));
   $("pageTitle").textContent=({today:"Today",daily:"Plan",fitness:"Fitness",goals:"Goals",cal:"Calendar"})[v]||"Oak"; $("dateLabel").hidden=v!=="today";
   moveInd(true);
