@@ -759,12 +759,14 @@ button.day{font-family:inherit;border:0;padding:0;background:none;width:100%;min
         <div id="evOldList"></div>
         <details><summary>First time? Make the shortcut</summary>
           <ol>
-            <li>Open the Shortcuts app and tap + to make a new shortcut.</li>
-            <li>Name it exactly <b>Oak Delete</b>.</li>
-            <li>Add the action <b>Find Calendar Events</b>. Set Start Date to <b>is in the next 12 months</b>.</li>
-            <li>In the same action, add a filter: <b>Title</b>, <b>contains</b>, then pick <b>Shortcut Input</b> as the text.</li>
-            <li>Add the action <b>Choose from List</b>.</li>
-            <li>Add the action <b>Remove Events</b>. It should use <b>Chosen Item</b>.</li>
+            <li>Open the Shortcuts app and tap + to make a new shortcut. Name it exactly <b>Oak Delete</b>.</li>
+            <li>Add 3 actions in this order: <b>Find Calendar Events</b>, <b>Choose from List</b> and <b>Remove Events</b>.</li>
+            <li>In Find, set Start Date to <b>is in the next 12 months</b>.</li>
+            <li>Tap <b>Add Filter</b>. Tap the word <b>Calendar</b> in the new line and change it to <b>Title</b>, then choose <b>contains</b>. For the text, pick <b>Shortcut Input</b> instead of typing.</li>
+            <li>A <b>Receive</b> box shows up at the top. Tap what it receives and make sure <b>Text</b> is on.</li>
+            <li>In Choose from List, tap <b>List</b>, then <b>Select Variable</b>, then the blue <b>Calendar Events</b> label.</li>
+            <li>In Remove, tap <b>Events</b>, then <b>Select Variable</b>, then the blue <b>Chosen Item</b> or <b>Selected Item</b> label. Don't pick Calendar Events here, or it will try to delete everything it finds.</li>
+            <li>Come back to Oak and tap Delete. The play button in Shortcuts won't work, because it doesn't know which event you mean.</li>
           </ol>
         </details>
       </div>
@@ -839,7 +841,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.23";
+const APP_VERSION="2.24";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
