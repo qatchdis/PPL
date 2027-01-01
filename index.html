@@ -334,6 +334,8 @@ button.day{font-family:inherit;border:0;padding:0;background:none;width:100%;min
 .ev-msg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--good-soft);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.9rem;overflow-wrap:anywhere}
 .ev-msg>div{min-width:0}
 .ev-msg .linkbtn{align-self:center;flex:none;min-height:36px;padding:4px 6px}
+.ev-alerts{display:flex;flex-direction:column;gap:8px}.ev-alerts[hidden],.ev-alerts [hidden]{display:none}
+.ev-alerts .ghost{padding:12px}.ev-alerts>.linkbtn{align-self:flex-start}
 #evPaste{font-size:1.05rem;padding:12px}
 .wk{display:flex;align-items:center;justify-content:center;font:700 .78rem var(--display);color:var(--muted);border-radius:9px}
 .wk.hit{background:var(--good-soft);color:var(--good)}
@@ -743,6 +745,12 @@ button.day{font-family:inherit;border:0;padding:0;background:none;width:100%;min
     <div class="ev-msg" id="evMsg" role="status" hidden><div id="evMsgText"></div><button class="linkbtn" type="button" id="evUndo">Undo</button></div>
     <div class="cal" id="cal"></div>
     <button class="primary" type="button" id="evPaste">Paste from Claude</button>
+    <div class="ev-alerts" id="evAlerts" hidden>
+      <button class="ghost" type="button" id="evIcs"></button>
+      <div class="note" id="evIcsNote"></div>
+      <button class="linkbtn" type="button" id="evIcsAgain">Didn't open? Get the file again</button>
+      <div class="ev-msg" id="evOld"><div id="evOldText"></div><button class="linkbtn" type="button" id="evOldOk">Done</button></div>
+    </div>
     <div class="legend">
       <span><i style="background:var(--c-family);border-radius:50%;width:9px;height:9px"></i>Something scheduled</span>
       <span><i style="background:var(--accent)"></i>Push</span>
@@ -813,7 +821,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.21";
+const APP_VERSION="2.22";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
@@ -1074,8 +1082,46 @@ function evApply(text){
   return "";
 }
 function openEvPaste(msg,text){$("evPasteBox").value=text||"";$("evPasteErr").textContent=msg||"";$("evPasteErr").hidden=!msg;$("evPasteBg").hidden=false;setTimeout(()=>$("evPasteBox").focus(),30)}
+// ---- Event alerts: new events go to the phone's calendar as a file, and the phone sends the alerts ----
+// Kept per phone: sent = what this phone's calendar was given, old = copies there that Oak has since changed or removed.
+const EA_KEY="ppl.evalerts.v1";
+let ea={sent:{},old:[]}, eaLast=[];
+try{const v=JSON.parse(localStorage.getItem(EA_KEY)||"null");if(v&&v.sent&&typeof v.sent==="object"&&Array.isArray(v.old))ea=v}catch(e){}
+const eaSave=()=>{try{localStorage.setItem(EA_KEY,JSON.stringify(ea))}catch(e){}};
+const eaSig=e=>JSON.stringify([e.title,e.date,e.endDate,e.start,e.end,e.place,e.note]);
+function eaPending(){const now=Date.now();return events.filter(e=>!ea.sent[e.id]&&new Date(e.date+"T"+(e.start||"00:00")).getTime()>now).sort((a,b)=>a.date+a.start<b.date+b.start?-1:1)}
+const icsText=v=>v.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+function icsFold(l){let out="",n=0;for(const c of l){const b=new TextEncoder().encode(c).length;if(n+b>73){out+="\r\n ";n=1}out+=c;n+=b}return out}
+function buildEventsIcs(list){
+  const now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z", L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//PPL//Oak Events//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  const alarm=(t,d)=>L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsText(d),"TRIGGER:"+t,"END:VALARM");
+  list.forEach(e=>{
+    L.push("BEGIN:VEVENT",`UID:oak-${e.id.replace(/[^\w-]/g,"")}-${Date.now()}@ppl`,"DTSTAMP:"+now);
+    if(e.start){
+      const from=stamp(e.date,e.start), to=e.end?stamp(e.endDate||e.date,e.end):e.endDate?stamp(e.endDate,"23:59"):"";
+      L.push("DTSTART:"+from,"DTEND:"+(to>from?to:plusMin(e.date,e.start,60)));
+    }else L.push("DTSTART;VALUE=DATE:"+e.date.replace(/-/g,""),"DTEND;VALUE=DATE:"+addDays(e.endDate||e.date,1).replace(/-/g,""));
+    L.push("SUMMARY:"+icsText(e.title)); if(e.place)L.push("LOCATION:"+icsText(e.place)); if(e.note)L.push("DESCRIPTION:"+icsText(e.note));
+    const [h,m]=(e.start||"00:00").split(":").map(Number);
+    alarm(`-PT${h*60+m+360}M`,"Tomorrow: "+e.title); if(e.start)alarm("-PT60M",e.title+" in 1 hour"); // 6 PM the evening before, then 1 hour before
+    L.push("END:VEVENT");
+  });
+  L.push("END:VCALENDAR"); return L.map(icsFold).join("\r\n")+"\r\n";
+}
+function renderEvAlerts(){
+  let changed=false;
+  Object.entries(ea.sent).forEach(([id,x])=>{const e=events.find(v=>v.id===id);if(e&&eaSig(e)===x.sig)return;delete ea.sent[id];changed=true;if(x.last>=iso(new Date()))ea.old.push({title:x.title,date:x.date})});
+  if(changed)eaSave();
+  const p=eaPending(), old=ea.old.length>0, again=eaLast.length>0&&!p.length;
+  $("evAlerts").hidden=!p.length&&!old&&!again;
+  $("evIcs").hidden=!p.length; $("evIcs").textContent=p.length===1?"Get alerts for "+p[0].title:`Get alerts for ${p.length} events`;
+  $("evIcsNote").hidden=!p.length; $("evIcsNote").textContent="Open the file and tap Add All. Your iPhone then reminds you at 6 PM the day before, and 1 hour before if there's a time.";
+  $("evIcsAgain").hidden=!again; $("evOld").hidden=!old;
+  $("evOldText").textContent=old?`Changed or removed in Oak: ${ea.old.map(x=>`${x.title} (${fmtDate(x.date)})`).join(", ")}. Delete the old copy in your iPhone's Calendar app.`:"";
+}
 let calMonth=TODAY.slice(0,7);
 function renderCal(animate){
+  renderEvAlerts();
   const [y,m]=calMonth.split("-").map(Number);
   const first=`${calMonth}-01`;
   $("calTitle").textContent=new Date(y,m-1,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
@@ -2107,6 +2153,13 @@ $("evPasteCancel").addEventListener("click",()=>{$("evPasteBg").hidden=true});
 $("evPasteBg").addEventListener("click",e=>{if(e.target===$("evPasteBg"))$("evPasteBg").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("evPasteBg").hidden=true;if(evEditing)closeEvSheet()}});
 $("evUndo").addEventListener("click",()=>{if(!evUndoCopy)return;const now=events;events=evUndoCopy;if(!saveEvents()){events=now;return}evUndoCopy=null;evMsgText="";renderCal();toast("Undone")});
+$("evIcs").addEventListener("click",()=>{
+  eaLast=eaPending(); if(!eaLast.length)return renderEvAlerts();
+  downloadIcs(buildEventsIcs(eaLast),"oak-events.ics");
+  eaLast.forEach(e=>{ea.sent[e.id]={sig:eaSig(e),title:e.title,date:e.date,last:e.endDate||e.date}}); eaSave(); renderEvAlerts();
+});
+$("evIcsAgain").addEventListener("click",()=>downloadIcs(buildEventsIcs(eaLast),"oak-events.ics"));
+$("evOldOk").addEventListener("click",()=>{ea.old=[];eaSave();renderEvAlerts()});
 $("calPrev").addEventListener("click",()=>shiftMonth(-1));
 $("calNext").addEventListener("click",()=>shiftMonth(1));
 $("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;current=b.dataset.day;renderTabs();renderSession()});
