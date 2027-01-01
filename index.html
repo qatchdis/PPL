@@ -754,7 +754,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.19";
+const APP_VERSION="2.20";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
@@ -980,7 +980,7 @@ function streakDays(){
 }
 // ---- Goals: the reset plan as a checklist ----
 const GOALS_KEY="ppl.goals.v1";
-const PHASES={1:"Phase 1 · Now",2:"Phase 2 · Around week 3",3:"Phase 3 · Once you're working"};
+const PHASES={1:"Phase 1 · Now",2:"Phase 2 · Around week 3",3:"Phase 3 · After phase 2"};
 const AUTO={
   hatch:()=>doneList().length>0,
   week3:()=>[...new Set(doneList().map(s=>mondayOf(s.date)))].some(m=>weekCount(m)>=3),
@@ -989,10 +989,11 @@ const AUTO={
   sapling:()=>oakState().stage>=4
 };
 const GOALS=[
-  {id:"job",phase:1,title:"Get a job",tasks:["Update resume with the account manager role","Pick 2–3 target roles (account manager, sales, ad agency)","Set up job alerts on Indeed and LinkedIn","Apply to 2 jobs today","Hit 10 applications in week one","Message 3 past coworkers that you're looking","Prep \"tell me about yourself\" and \"why did you leave\"","Land a first interview","Accept an offer"]},
+  // New id on purpose: ticks are stored as "<id>-<index>", so the old "job-*" ticks can't land on these steps.
+  {id:"newjob",phase:1,title:"Start the new job",tasks:[{t:"Get a job",done:true},"Get steel toe shoes","Break the shoes in at home before day one","Set a 3:30 AM alarm for Monday","Pack your bag and lay out clothes Sunday night","Show up for day one: Monday, Jan 4","Write down your work days, hours and payday","Finish your first week","Add the new job to your resume","Finish your first 30 days"]},
   {id:"gym",phase:1,title:"Gym consistently",tasks:[{t:"Pick a plan: 3-day Push / Pull / Legs",done:true},{t:"Build the tracker app",done:true},{t:"Get the app on your home screen",done:true},{t:"Log your first workout",auto:"hatch"},{t:"Finish a week at 3/3",auto:"week3"},{t:"Grow your oak to a Sapling",auto:"sapling"},{t:"Hit a 4-week streak",auto:"streak4"},"Go up in weight on 3 exercises","Save your first backup"]},
   {id:"alone",phase:1,title:"Doing things alone",tasks:["Go to the gym solo","Eat at a sit-down spot by yourself","Take a solo drive somewhere new after a 3/3 week","Go to a car meet by yourself"]},
-  {id:"schedule",phase:1,title:"Schedule + accountability",tasks:["Set a weekday shape: job search mornings, gym after","Same wake-up time every weekday","Pack your gym bag the night before","Do the Sunday check-in","Tell one friend your goals"]},
+  {id:"schedule",phase:1,title:"Schedule + accountability",tasks:[{t:"Set a weekday shape around work and the gym",k:"schedule-work"},"Same wake-up time every weekday","Pack your gym bag the night before","Do the Sunday check-in","Tell one friend your goals"]},
   {id:"card",phase:2,title:"Pay off the $800 card",tasks:["Write down balance, interest rate, minimum","Set up autopay for the minimum","Pick a weekly extra payment amount","Card at $400","Card at $0"]},
   {id:"money",phase:2,title:"Money habits + saving",tasks:["Track every purchase for 2 weeks","Pick 2 spending categories to cut","Open a separate savings account","Auto-transfer to savings each payday","Build a starter emergency fund"]},
   {id:"cook",phase:2,title:"Start cooking again",tasks:["Pick 3 easy meals built around a protein","One grocery run a week with a list","Cook 2 dinners this week","Cook most weeknights"]},
@@ -1004,7 +1005,7 @@ let goalState={};
 try{goalState=JSON.parse(localStorage.getItem(GOALS_KEY)||"{}")||{}}catch(e){}
 function saveGoals(){try{localStorage.setItem(GOALS_KEY,JSON.stringify(goalState))}catch(e){}}
 function taskInfo(g,i){
-  const raw=g.tasks[i], t=typeof raw==="string"?{t:raw}:raw, key=g.id+"-"+i;
+  const raw=g.tasks[i], t=typeof raw==="string"?{t:raw}:raw, key=t.k||g.id+"-"+i; // k: own key for a reworded step, so an old tick doesn't carry over
   const auto=t.auto&&AUTO[t.auto]?AUTO[t.auto]():null;
   const checked=auto?true:(key in goalState?goalState[key]:!!t.done);
   return {key,text:t.t,auto:!!t.auto,autoDone:!!auto,checked};
