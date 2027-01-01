@@ -334,6 +334,11 @@ button.day{font-family:inherit;border:0;padding:0;background:none;width:100%;min
 .ev-msg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--good-soft);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.9rem;overflow-wrap:anywhere}
 .ev-msg>div{min-width:0}
 .ev-msg .linkbtn{align-self:center;flex:none;min-height:36px;padding:4px 6px}
+.ev-old{display:flex;flex-direction:column;gap:10px;background:var(--surface);border-radius:14px;padding:14px}
+#evOldList{display:flex;flex-direction:column;gap:8px}
+.old-row{display:flex;align-items:center;gap:8px;min-width:0}.old-row>span{flex:1;min-width:0;overflow-wrap:anywhere}.old-row small{display:block;color:var(--muted)}
+.old-row .ghost{flex:none;padding:10px 12px;text-decoration:none}.old-row .del{color:var(--accent)}
+.ev-old summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--accent);font-weight:600;font-size:.9rem}.ev-old ol{margin:4px 0 0;padding-left:20px;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
 .ev-alerts{display:flex;flex-direction:column;gap:8px}.ev-alerts[hidden],.ev-alerts [hidden]{display:none}
 .ev-alerts .ghost{padding:12px}.ev-alerts>.linkbtn{align-self:flex-start}
 #evPaste{font-size:1.05rem;padding:12px}
@@ -749,7 +754,20 @@ button.day{font-family:inherit;border:0;padding:0;background:none;width:100%;min
       <button class="ghost" type="button" id="evIcs"></button>
       <div class="note" id="evIcsNote"></div>
       <button class="linkbtn" type="button" id="evIcsAgain">Didn't open? Get the file again</button>
-      <div class="ev-msg" id="evOld"><div id="evOldText"></div><button class="linkbtn" type="button" id="evOldOk">Done</button></div>
+      <div class="ev-old" id="evOld">
+        <div><b>Still in your Apple calendar</b><div class="note">You changed or removed these in Oak. Delete the old copies here.</div></div>
+        <div id="evOldList"></div>
+        <details><summary>First time? Make the shortcut</summary>
+          <ol>
+            <li>Open the Shortcuts app and tap + to make a new shortcut.</li>
+            <li>Name it exactly <b>Oak Delete</b>.</li>
+            <li>Add the action <b>Find Calendar Events</b>. Set Start Date to <b>is in the next 12 months</b>.</li>
+            <li>In the same action, add a filter: <b>Title</b>, <b>contains</b>, then pick <b>Shortcut Input</b> as the text.</li>
+            <li>Add the action <b>Choose from List</b>.</li>
+            <li>Add the action <b>Remove Events</b>. It should use <b>Chosen Item</b>.</li>
+          </ol>
+        </details>
+      </div>
     </div>
     <div class="legend">
       <span><i style="background:var(--c-family);border-radius:50%;width:9px;height:9px"></i>Something scheduled</span>
@@ -821,7 +839,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.22";
+const APP_VERSION="2.23";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
@@ -1108,6 +1126,8 @@ function buildEventsIcs(list){
   });
   L.push("END:VCALENDAR"); return L.map(icsFold).join("\r\n")+"\r\n";
 }
+// A web app can't touch the phone's calendar, so this opens Jay's own shortcut with the event's name. Jay picks the event there.
+const eaDelUrl=t=>"shortcuts://run-shortcut?name=Oak%20Delete&input=text&text="+encodeURIComponent(t);
 function renderEvAlerts(){
   let changed=false;
   Object.entries(ea.sent).forEach(([id,x])=>{const e=events.find(v=>v.id===id);if(e&&eaSig(e)===x.sig)return;delete ea.sent[id];changed=true;if(x.last>=iso(new Date()))ea.old.push({title:x.title,date:x.date})});
@@ -1117,7 +1137,7 @@ function renderEvAlerts(){
   $("evIcs").hidden=!p.length; $("evIcs").textContent=p.length===1?"Get alerts for "+p[0].title:`Get alerts for ${p.length} events`;
   $("evIcsNote").hidden=!p.length; $("evIcsNote").textContent="Open the file and tap Add All. Your iPhone then reminds you at 6 PM the day before, and 1 hour before if there's a time.";
   $("evIcsAgain").hidden=!again; $("evOld").hidden=!old;
-  $("evOldText").textContent=old?`Changed or removed in Oak: ${ea.old.map(x=>`${x.title} (${fmtDate(x.date)})`).join(", ")}. Delete the old copy in your iPhone's Calendar app.`:"";
+  $("evOldList").innerHTML=ea.old.map((x,i)=>`<div class="old-row"><span>${esc(x.title)}<small>${esc(fmtDate(x.date))}</small></span><a class="ghost del" data-olddel="${i}" href="${esc(eaDelUrl(x.title))}" aria-label="Delete ${esc(x.title)} from Apple calendar">${x.tried?"Try again":"Delete"}</a><button type="button" class="ghost" data-oldok="${i}" aria-label="${esc(x.title)} is gone, hide it">${x.tried?"It's gone":"Hide"}</button></div>`).join("");
 }
 let calMonth=TODAY.slice(0,7);
 function renderCal(animate){
@@ -2140,7 +2160,7 @@ $("evDelete").addEventListener("click",()=>{
   if(!evEditing||!evEditing.id)return;
   if(!evDelArm){evDelArm=true;$("evDelete").textContent="Tap again to delete";return}
   const before=events; events=events.filter(e=>e.id!==evEditing.id); if(!saveEvents()){events=before;return}
-  evUndoCopy=null; evMsgText=""; closeEvSheet(); renderCal(); toast("Event deleted");
+  evUndoCopy=null; evMsgText=""; closeEvSheet(); renderCal(); toast(ea.old.length?"Deleted in Oak. Now delete it from Apple calendar below":"Event deleted");
 });
 $("evCancel").addEventListener("click",closeEvSheet);
 $("evSheetBg").addEventListener("click",e=>{if(e.target===$("evSheetBg"))closeEvSheet()});
@@ -2159,7 +2179,11 @@ $("evIcs").addEventListener("click",()=>{
   eaLast.forEach(e=>{ea.sent[e.id]={sig:eaSig(e),title:e.title,date:e.date,last:e.endDate||e.date}}); eaSave(); renderEvAlerts();
 });
 $("evIcsAgain").addEventListener("click",()=>downloadIcs(buildEventsIcs(eaLast),"oak-events.ics"));
-$("evOldOk").addEventListener("click",()=>{ea.old=[];eaSave();renderEvAlerts()});
+$("evOldList").addEventListener("click",e=>{
+  const d=e.target.closest("[data-olddel]"), k=e.target.closest("[data-oldok]");
+  if(d&&ea.old[+d.dataset.olddel]){ea.old[+d.dataset.olddel].tried=true;eaSave();setTimeout(renderEvAlerts,400)} // after the link has opened Shortcuts
+  if(k){ea.old.splice(+k.dataset.oldok,1);eaSave();renderEvAlerts()}
+});
 $("calPrev").addEventListener("click",()=>shiftMonth(-1));
 $("calNext").addEventListener("click",()=>shiftMonth(1));
 $("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;current=b.dataset.day;renderTabs();renderSession()});
