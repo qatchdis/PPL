@@ -318,6 +318,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .day.done.pull{background:var(--c-pull);color:var(--c-pull-ink)}
 .day.done.legs{background:var(--good);color:var(--surface)}
 .day .tag{font:700 .58rem var(--display);letter-spacing:.06em;text-transform:uppercase;line-height:1}
+button.day{font-family:inherit;border:0;padding:0;background:none;width:100%;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.day.open{outline:2px solid var(--ink);outline-offset:1px}
+.ev-dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--c-family);border:1.5px solid var(--surface)}
+.cal-day{scroll-margin:16px 0 calc(96px + env(safe-area-inset-bottom,0px));grid-column:1/-1;min-width:0;background:var(--bg);border-radius:12px;padding:12px;margin:3px 0;display:flex;flex-direction:column;gap:8px}
+.cal-day.in{animation:calOpen .28s cubic-bezier(.22,1,.36,1)}
+@keyframes calOpen{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cal-day.in{animation:none}}
+.cal-day h3{font-size:1.1rem;font-weight:700}
+.ev-row{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:0;border-left:4px solid var(--cat,var(--c-other));border-radius:10px;padding:9px 12px;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.ev-row b{display:block;font:700 1.08rem var(--display)}
+.ev-row span{display:block;font-size:.85rem;color:var(--muted)}
+.ev-row .ev-note{white-space:pre-line}
+.ev-appointment{--cat:var(--c-job)}.ev-meeting{--cat:var(--c-rest)}.ev-trip{--cat:var(--c-study)}.ev-other{--cat:var(--c-other)}
+.ev-msg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--good-soft);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.9rem;overflow-wrap:anywhere}
+.ev-msg>div{min-width:0}
+.ev-msg .linkbtn{align-self:center;flex:none;min-height:36px;padding:4px 6px}
+#evPaste{font-size:1.05rem;padding:12px}
 .wk{display:flex;align-items:center;justify-content:center;font:700 .78rem var(--display);color:var(--muted);border-radius:9px}
 .wk.hit{background:var(--good-soft);color:var(--good)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
@@ -548,6 +565,45 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     </div>
   </div>
 
+  <div class="sheet-bg" id="evSheetBg" hidden>
+    <form class="sheet" id="evSheet" role="dialog" aria-modal="true" aria-labelledby="evSheetTitle" novalidate>
+      <h2 id="evSheetTitle">New event</h2>
+      <div class="fld"><label for="evTitle">What</label><input id="evTitle" maxlength="80" autocomplete="off" placeholder="e.g. Dentist"></div>
+      <div class="fld"><label for="evType">Type</label>
+        <select id="evType"><option value="appointment">Appointment</option><option value="meeting">Meeting</option><option value="trip">Trip</option><option value="other">Other</option></select>
+      </div>
+      <div class="two">
+        <div class="fld"><label for="evDate">Date</label><input id="evDate" type="date"></div>
+        <div class="fld"><label for="evEndDate">Last day (if longer)</label><input id="evEndDate" type="date"></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label for="evStart">Start time</label><input id="evStart" type="time"></div>
+        <div class="fld"><label for="evEnd">End time</label><input id="evEnd" type="time"></div>
+      </div>
+      <div class="fld"><label for="evPlace">Where</label><input id="evPlace" maxlength="120" autocomplete="off" placeholder="Optional"></div>
+      <div class="fld"><label for="evNote">Notes</label><textarea id="evNote" maxlength="400" placeholder="Optional"></textarea></div>
+      <p class="ferr" id="evErr" role="alert" hidden></p>
+      <div class="dy-tools">
+        <button class="primary" type="submit" style="flex:0 1 auto">Save</button>
+        <button class="ghost" type="button" id="evCancel">Cancel</button>
+        <span style="flex:1"></span>
+        <button class="ghost" type="button" id="evDelete" style="color:var(--accent)">Delete</button>
+      </div>
+    </form>
+  </div>
+  <div class="sheet-bg" id="evPasteBg" hidden>
+    <form class="sheet" id="evPasteForm" role="dialog" aria-modal="true" aria-labelledby="evPasteTitle" novalidate>
+      <h2 id="evPasteTitle">Paste from Claude</h2>
+      <div class="note">Tell Claude what's coming up, copy the text it gives you, then paste it here.</div>
+      <div class="fld"><label for="evPasteBox">Text from Claude</label><textarea id="evPasteBox" maxlength="20000" style="min-height:120px" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+      <p class="ferr" id="evPasteErr" role="alert" hidden></p>
+      <div class="dy-tools">
+        <button class="primary" type="submit" style="flex:0 1 auto">Add to calendar</button>
+        <button class="ghost" type="button" id="evPasteCancel">Cancel</button>
+      </div>
+    </form>
+  </div>
+
   <div class="sheet-bg" id="dySheetBg" hidden>
     <form class="sheet" id="dySheet" novalidate>
       <h2 id="dySheetTitle">Edit block</h2>
@@ -684,8 +740,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <h2 id="calTitle">Month</h2>
       <button class="cal-nav" id="calNext" aria-label="Next month">›</button>
     </div>
+    <div class="ev-msg" id="evMsg" role="status" hidden><div id="evMsgText"></div><button class="linkbtn" type="button" id="evUndo">Undo</button></div>
     <div class="cal" id="cal"></div>
+    <button class="primary" type="button" id="evPaste">Paste from Claude</button>
     <div class="legend">
+      <span><i style="background:var(--c-family);border-radius:50%;width:9px;height:9px"></i>Something scheduled</span>
       <span><i style="background:var(--accent)"></i>Push</span>
       <span><i style="background:var(--c-pull)"></i>Pull</span>
       <span><i style="background:var(--good)"></i>Legs</span>
@@ -754,7 +813,7 @@ function figSVG(id,label){
   return `<svg class="fig" viewBox="0 0 120 90" role="img" aria-label="${label} illustration">${f.m}${f.b.map(poly).join("")}<circle class="head" cx="${f.h[0]}" cy="${f.h[1]}" r="6.5"/><path class="arr" d="${d}"/><polygon class="tip" points="${tip}"/></svg>`;
 }
 const ORDER = ["push","pull","legs"];
-const APP_VERSION="2.20";
+const APP_VERSION="2.21";
 // ---- To-do: one-off tasks on Today ----
 const TD_KEY="ppl.todos.v1";
 let todos=[];
@@ -939,12 +998,88 @@ function bestStreak(){
   weeks.forEach(m=>{run=(prev&&addDays(prev,7)===m)?run+1:1;best=Math.max(best,run);prev=m});
   return best;
 }
+// ---- Events: appointments, meetings and trips, shown when you tap a day ----
+// Claude writes them as text Jay pastes in, 1 event per line after a first line that says OAK EVENTS:
+//   add | type | title | date (or date to date) | time (or start-end) | where | notes
+//   remove | title | date
+// Dates are YYYY-MM-DD and times are 24-hour HH:MM. Trailing empty fields can be left off.
+const EV_KEY="ppl.events.v1", EV_TYPES={appointment:"Appointment",meeting:"Meeting",trip:"Trip",other:"Event"};
+const evIsDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(new Date(v+"T12:00:00"))&&iso(new Date(v+"T12:00:00"))===v;
+const evIsTime=v=>typeof v==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const evId=()=>"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// Everything that gets stored goes through here, whether typed, pasted or restored. Returns null if it can't be used.
+function evClean(x){
+  if(!x||typeof x!=="object"||!evIsDate(x.date))return null;
+  const str=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"", title=str(x.title,80).replace(/\s+/g," "); if(!title)return null;
+  const start=evIsTime(x.start)?x.start:"";
+  return {id:str(x.id,60)||evId(),type:Object.hasOwn(EV_TYPES,x.type)?x.type:"other",title,date:x.date,endDate:evIsDate(x.endDate)&&x.endDate>x.date?x.endDate:"",start,end:start&&evIsTime(x.end)?x.end:"",place:str(x.place,120),note:str(x.note,400)};
+}
+let events=[];
+try{const v=JSON.parse(localStorage.getItem(EV_KEY)||"[]");if(Array.isArray(v))events=v.map(evClean).filter(Boolean)}catch(e){}
+function saveEvents(){try{localStorage.setItem(EV_KEY,JSON.stringify(events));return true}catch(e){toast("Couldn't save. Your phone's storage may be full.");return false}}
+function eventsOn(d){return events.filter(e=>e.date<=d&&(e.endDate||e.date)>=d).sort((a,b)=>{const t=e=>e.date===d?e.start:"";return t(a)<t(b)?-1:t(a)>t(b)?1:0})}
+function evWhen(e){
+  const span=e.endDate?`${fmtDate(e.date)} to ${fmtDate(e.endDate)}`:"", time=e.start?(span?"starts ":"")+fmtTime(e.start)+(e.end?`${span?", ends ":" to "}${fmtTime(e.end)}`:""):"";
+  return [span,time].filter(Boolean).join(", ")||"All day";
+}
+let calOpen=null, evEditing=null, evDelArm=false, evUndoCopy=null, evMsgText="";
+function calDayHTML(d,animate){
+  const list=eventsOn(d), gym=doneList().filter(s=>s.date===d), plan=SCHEDULE[new Date(d+"T12:00:00").getDay()];
+  const did=[...gym.map(s=>(PLAN[s.day]?PLAN[s.day].name:s.day)+" workout"),...actOn(d).map(a=>ACT_NAME[a.type]+(a.dist?` ${a.dist} mi`:"")),...(stretchDays.includes(d)?["Stretch"]:[])];
+  const line=did.length?`Done: ${did.join(", ")}`:plan&&d>=TODAY?`Planned: ${PLAN[plan].name} workout`:"";
+  return `<div class="cal-day${animate?" in":""}" id="calDay" role="region" aria-label="${esc(fmtDate(d))}"><h3>${esc(new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))}</h3>`
+    +(list.length?list.map(e=>`<button type="button" class="ev-row ev-${e.type}" data-ev="${esc(e.id)}"><b>${esc(e.title)}</b><span>${esc(EV_TYPES[e.type])} · ${esc(evWhen(e))}</span>${e.place?`<span>${esc(e.place)}</span>`:""}${e.note?`<span class="ev-note">${esc(e.note)}</span>`:""}</button>`).join(""):'<div class="note">Nothing scheduled.</div>')
+    +(line?`<div class="note">${esc(line)}</div>`:"")+'<button type="button" class="linkbtn" data-evadd style="min-height:36px">+ Add event</button></div>';
+}
+function openEvSheet(id){
+  const e=id?events.find(x=>x.id===id):null; evEditing={id:e?e.id:null}; evDelArm=false;
+  $("evSheetTitle").textContent=e?"Edit event":"New event";
+  $("evTitle").value=e?e.title:""; $("evType").value=e?e.type:"appointment"; $("evDate").value=e?e.date:calOpen||TODAY; $("evEndDate").value=e?e.endDate:"";
+  $("evStart").value=e?e.start:""; $("evEnd").value=e?e.end:""; $("evPlace").value=e?e.place:""; $("evNote").value=e?e.note:"";
+  $("evDelete").hidden=!e; $("evDelete").textContent="Delete"; $("evErr").hidden=true; $("evSheetBg").hidden=false;
+  if(!e)setTimeout(()=>$("evTitle").focus(),30);
+}
+function closeEvSheet(){$("evSheetBg").hidden=true;evEditing=null}
+function evShow(d){calOpen=d;calMonth=d.slice(0,7);renderCal(true)}
+// Reads the pasted text. All or nothing: a line that can't be read stops the paste, so nothing goes missing quietly.
+function evParse(text){
+  const lines=String(text).split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^```/.test(l)), at=lines.findIndex(l=>/^oak events$/i.test(l));
+  if(at<0)return {err:"That isn't event text from Claude. Copy the whole box, starting with OAK EVENTS."};
+  const ops=[];
+  for(const l of lines.slice(at+1)){
+    const f=l.split("|").map(x=>x.trim()), bad={err:`Couldn't read this line: ${l.slice(0,90)}. Nothing was added.`}, op=f[0].toLowerCase();
+    if(op==="add"){
+      const [date,endDate=""]=(f[3]||"").split(/\s+to\s+/i), [start="",end=""]=(f[4]||"").split(/\s*-\s*/);
+      if(!Object.hasOwn(EV_TYPES,(f[1]||"").toLowerCase())||!f[2]||f.length>7||!evIsDate(date)||(endDate&&(!evIsDate(endDate)||endDate<date))||(start&&!evIsTime(start))||(end&&!evIsTime(end)))return bad;
+      const ev=evClean({type:f[1].toLowerCase(),title:f[2],date,endDate,start,end,place:f[5]||"",note:f[6]||""}); if(!ev)return bad;
+      ops.push({op,ev});
+    }else if(op==="remove"){if(!f[1]||!evIsDate(f[2]))return bad;ops.push({op,title:f[1].replace(/\s+/g," ").slice(0,80),date:f[2]})}
+    else return bad;
+  }
+  return ops.length?{ops}:{err:"There are no events in that text."};
+}
+function evApply(text){
+  const r=evParse(text); if(r.err)return r.err;
+  const before=events, same=(e,t,d)=>e.title.toLowerCase()===t.toLowerCase()&&e.date===d;
+  let next=[...events], show=null; const added=[],removed=[],missing=[];
+  r.ops.forEach(o=>{
+    if(o.op==="remove"){const n=next.filter(e=>!same(e,o.title,o.date));(n.length<next.length?removed:missing).push(o.title);next=n}
+    else{const i=next.findIndex(e=>same(e,o.ev.title,o.ev.date)&&e.start===o.ev.start);if(i>=0)next[i]={...o.ev,id:next[i].id};else next.push(o.ev);added.push(o.ev);if(!show||o.ev.date<show)show=o.ev.date}
+  });
+  events=next; if(!saveEvents()){events=before;return "Couldn't save. Your phone's storage may be full."}
+  const names=a=>a.length>3?`${a.length} events`:a.join(", ");
+  evUndoCopy=added.length||removed.length?before:null;
+  evMsgText=[added.length?`Added ${added.length===1?`${added[0].title}, ${fmtDate(added[0].date)}`:names(added.map(e=>e.title))}.`:"",removed.length?`Removed ${names(removed)}.`:"",missing.length?`Couldn't find ${names(missing)} to remove.`:""].filter(Boolean).join(" ");
+  if(show)evShow(show);else renderCal();
+  return "";
+}
+function openEvPaste(msg,text){$("evPasteBox").value=text||"";$("evPasteErr").textContent=msg||"";$("evPasteErr").hidden=!msg;$("evPasteBg").hidden=false;setTimeout(()=>$("evPasteBox").focus(),30)}
 let calMonth=TODAY.slice(0,7);
-function renderCal(){
+function renderCal(animate){
   const [y,m]=calMonth.split("-").map(Number);
   const first=`${calMonth}-01`;
   $("calTitle").textContent=new Date(y,m-1,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
-  $("calNext").disabled=calMonth>=TODAY.slice(0,7);
+  $("evMsg").hidden=!evMsgText; $("evMsgText").textContent=evMsgText; $("evUndo").hidden=!evUndoCopy;
   const byDate={}; doneList().forEach(s=>{(byDate[s.date]=byDate[s.date]||[]).push(s)});
   let html=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dow">${d}</div>`).join("")+'<div class="dow">Wk</div>';
   let w=mondayOf(first);
@@ -953,21 +1088,25 @@ function renderCal(){
       const d=addDays(w,i), done=byDate[d], inMonth=d.slice(0,7)===calMonth, act=!done&&actOn(d)[0];
       const plan=SCHEDULE[(i+1)%7]&&d>=TODAY&&!done;
       const day=done?done[0].day:"";
-      const cls=["day",inMonth?"":"out",d===TODAY?"today":"",plan&&!act?"plan":"",done?"done "+esc(day):act?"done "+esc(act.type):"",stretchDays.includes(d)?"st":""].join(" ");
-      const label=done?`${fmtDate(d)}: ${done.map(x=>PLAN[x.day]?PLAN[x.day].name:x.day).join(" + ")}`:act?`${fmtDate(d)}: ${ACT_NAME[act.type]}${act.dist?" "+act.dist+" mi":""}`:fmtDate(d);
-      html+=`<div class="${cls}" title="${esc(label)}" aria-label="${esc(label)}"><span>${+d.slice(8)}</span>${done?`<span class="tag">${PLAN[day]?PLAN[day].name:""}</span>`:act?`<span class="tag">${esc(ACT_NAME[act.type])}</span>`:""}</div>`;
+      const cls=["day",inMonth?"":"out",d===TODAY?"today":"",plan&&!act?"plan":"",done?"done "+esc(day):act?"done "+esc(act.type):"",stretchDays.includes(d)?"st":"",d===calOpen?"open":""].join(" ");
+      const evs=eventsOn(d);
+      const label=(done?`${fmtDate(d)}: ${done.map(x=>PLAN[x.day]?PLAN[x.day].name:x.day).join(" + ")}`:act?`${fmtDate(d)}: ${ACT_NAME[act.type]}${act.dist?" "+act.dist+" mi":""}`:fmtDate(d))+(evs.length?`. Scheduled: ${evs.map(e=>e.title).join(", ")}`:"");
+      html+=`<button type="button" class="${cls}" data-date="${d}" aria-expanded="${d===calOpen}" aria-label="${esc(label)}"><span>${+d.slice(8)}</span>${done?`<span class="tag">${PLAN[day]?PLAN[day].name:""}</span>`:act?`<span class="tag">${esc(ACT_NAME[act.type])}</span>`:""}${evs.length?'<i class="ev-dot"></i>':""}</button>`;
     }
     const c=weekCount(w), past=w<=TODAY;
     html+=`<div class="wk${c>=3?" hit":""}">${past?Math.min(c,9)+"/3":""}</div>`;
+    if(calOpen&&mondayOf(calOpen)===w)html+=calDayHTML(calOpen,animate);
     w=addDays(w,7);
   }
+  const af=document.activeElement, keep=af&&af.closest&&af.closest("#cal")&&af.dataset.date;
   $("cal").innerHTML=html;
+  if(keep){const b=$("cal").querySelector(`[data-date="${keep}"]`);if(b)b.focus({preventScroll:true})}
   $("calNote").textContent=rem.days.length?`Outlined days are your planned ${[1,2,3,4,5,6,0].filter(d=>rem.days.includes(d)).map(d=>DAYN[d]).join(" / ")} lifts. Gym, hikes and runs all count. Hit 3 in a week to keep the streak going.`:"Pick your gym days under Gym reminders in Settings.";
   $("tStreak").textContent=$("streak").textContent;
   $("tBest").textContent=bestStreak();
   $("tMonth").textContent=doneList().filter(s=>s.date.slice(0,7)===TODAY.slice(0,7)).length;
 }
-function shiftMonth(n){const [y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-1+n,1);calMonth=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;renderCal()}
+function shiftMonth(n){const [y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-1+n,1);calMonth=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;calOpen=null;renderCal()}
 function daysBetween(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)}
 function streakDays(){
   const mon=mondayOf(TODAY);
@@ -1530,7 +1669,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 // Each synced key is 1 document under users/{uid}/store. The widget reads a small public summary at widget/{wid}.
 const FB={key:"AIzaSyCOuwWBSBQL0Aa4QDikp3IWibxdJi-tAXY",project:"oakk-3ea47"};
 const FS=`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents`;
-const SYNC_KEYS=["ppl.sessions.v1","ppl.stretch.v1","ppl.acts.v1","ppl.todos.v1","ppl.goals.v1","ppl.reminders.v1","ppl.daily.v1","ppl.tabOrder"];
+const SYNC_KEYS=["ppl.sessions.v1","ppl.stretch.v1","ppl.acts.v1","ppl.todos.v1","ppl.goals.v1","ppl.reminders.v1","ppl.daily.v1","ppl.events.v1","ppl.tabOrder"];
 const SY_KEY="ppl.sync.v1";
 let sy=(()=>{try{return JSON.parse(localStorage.getItem(SY_KEY)||"null")||{}}catch(e){return {}}})();
 sy.at=sy.at||{};
@@ -1575,7 +1714,7 @@ function syMerge(k,loc,rem){
   const byId=(a,b)=>{const m=new Map();[...b,...a].forEach(x=>{if(x&&x.id!=null)m.set(x.id,x)});return [...m.values()]};
   if(k==="ppl.sessions.v1"){const o={...Rm};Object.entries(L).forEach(([id,x])=>{const y=o[id];if(!y||((x.finishedAt||x.lastAt||0)>=(y.finishedAt||y.lastAt||0)))o[id]=x});return JSON.stringify(o)}
   if(k==="ppl.stretch.v1"&&Array.isArray(L)&&Array.isArray(Rm))return JSON.stringify([...new Set([...Rm,...L])].sort());
-  if((k==="ppl.acts.v1"||k==="ppl.todos.v1")&&Array.isArray(L)&&Array.isArray(Rm))return JSON.stringify(byId(L,Rm));
+  if((k==="ppl.acts.v1"||k==="ppl.todos.v1"||k==="ppl.events.v1")&&Array.isArray(L)&&Array.isArray(Rm))return JSON.stringify(byId(L,Rm));
   if(k==="ppl.goals.v1")return JSON.stringify({...Rm,...L});
   if(k==="ppl.daily.v1")return JSON.stringify({...Rm,days:{...(Rm.days||{}),...(L.days||{})},dayTpl:{...(Rm.dayTpl||{}),...(L.dayTpl||{})}});
   return rem}
@@ -1622,7 +1761,7 @@ function renderSync(){if(!$("syncOut"))return;const on=!!sy.uid;$("syncOut").hid
   if(on){$("syncWho").textContent="Signed in as "+(sy.email||"your account")+". Oak backs up by itself.";
     const m=sy.last?Math.round((Date.now()-sy.last)/60000):null;$("syncWhen").textContent=m==null?"Not synced yet.":m<1?"Last synced just now.":m<60?`Last synced ${m} min ago.`:`Last synced ${new Date(sy.last).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`;
     $("syncWid").textContent=sy.wid||"(after the first sync)"}}
-function hasAnyData(){return todos.length>0||acts.length>0||Object.keys(sessions).length>0||stretchDays.length>0||Object.keys(dyDays).length>0||Object.values(goalState).some(Boolean)}
+function hasAnyData(){return todos.length>0||events.length>0||acts.length>0||Object.keys(sessions).length>0||stretchDays.length>0||Object.keys(dyDays).length>0||Object.values(goalState).some(Boolean)}
 function renderBackup(){
   const last=+lsGet(BK_KEY)||0, snooze=+lsGet(BK_SNOOZE)||0, now=Date.now(), days=last?Math.floor((now-last)/864e5):null;
   $("bkLast").textContent=last?`Last backup: ${days===0?"today":days===1?"yesterday":days+" days ago"} (${new Date(last).toLocaleDateString(undefined,{month:"short",day:"numeric"})})`:"No backup yet.";
@@ -1632,7 +1771,7 @@ function renderBackup(){
   if(due) $("bkNudgeText").textContent=last?`It's been ${days} days. One tap, then choose Save to Files and pick iCloud Drive.`:"You haven't backed up yet. One tap, then choose Save to Files and pick iCloud Drive.";
 }
 async function doBackup(){
-  const data={app:"oak",version:2,exported:new Date().toISOString(),sessions,goals:goalState,stretchDays,acts,todos,daily:{tpls:dyTpls,days:dyDays,dayTpl:dyDayTpl},reminders:rem};
+  const data={app:"oak",version:2,exported:new Date().toISOString(),sessions,goals:goalState,stretchDays,acts,todos,events,daily:{tpls:dyTpls,days:dyDays,dayTpl:dyDayTpl},reminders:rem};
   const name=`oak-backup-${iso(new Date())}.json`, text=JSON.stringify(data,null,1);
   const done=()=>{lsSet(BK_KEY,String(Date.now()));renderBackup();toast("Backup saved")};
   try{
@@ -1907,7 +2046,7 @@ function showView(v,sub){
   if(v==="today") renderToday();
   if(v==="daily") renderDaily();
   if(v==="goals") renderGoals();
-  if(v==="cal") renderCal();
+  if(v==="cal"){evMsgText="";evUndoCopy=null;renderCal()}
   window.scrollTo(0,0);
 }
 document.querySelector(".views").addEventListener("click",e=>{
@@ -1930,6 +2069,44 @@ $("actForm").addEventListener("submit",ev=>{
   if(Date.now()-oakGrewAt>800) toast(`${ACT_NAME[t]} logged.${date===TODAY?" +3 growth for your oak.":""}`);
 });
 $("todayList").addEventListener("click",e=>{const r=e.target.closest(".trow");if(!r)return;showView(r.dataset.go,r.dataset.sub)});
+$("cal").addEventListener("click",e=>{
+  const row=e.target.closest("[data-ev]"), day=e.target.closest("[data-date]");
+  if(row){openEvSheet(row.dataset.ev);return}
+  if(e.target.closest("[data-evadd]")){openEvSheet(null);return}
+  if(!day)return;
+  calOpen=calOpen===day.dataset.date?null:day.dataset.date; renderCal(true);
+  const p=$("calDay"); if(p)p.scrollIntoView({block:"nearest"});
+});
+$("evSheet").addEventListener("submit",ev=>{
+  ev.preventDefault(); if(!evEditing)return;
+  const v=id=>$(id).value, date=v("evDate"), endDate=v("evEndDate"), start=v("evStart"), end=v("evEnd"), fail=m=>{$("evErr").textContent=m;$("evErr").hidden=false};
+  if(!v("evTitle").trim())return fail("Give the event a name.");
+  if(!evIsDate(date))return fail("Pick a date.");
+  if(endDate&&endDate<date)return fail("The last day should be after the first day.");
+  if(end&&!start)return fail("Add a start time too.");
+  if(end&&end<=start&&!(endDate>date))return fail("End time should be after the start time.");
+  const x=evClean({id:evEditing.id||"",type:v("evType"),title:v("evTitle"),date,endDate,start,end,place:v("evPlace"),note:v("evNote")}), before=events;
+  events=evEditing.id?events.map(e=>e.id===x.id?x:e):[...events,x];
+  if(!saveEvents()){events=before;return}
+  evUndoCopy=null; evMsgText=""; closeEvSheet(); evShow(date); toast("Saved");
+});
+$("evDelete").addEventListener("click",()=>{
+  if(!evEditing||!evEditing.id)return;
+  if(!evDelArm){evDelArm=true;$("evDelete").textContent="Tap again to delete";return}
+  const before=events; events=events.filter(e=>e.id!==evEditing.id); if(!saveEvents()){events=before;return}
+  evUndoCopy=null; evMsgText=""; closeEvSheet(); renderCal(); toast("Event deleted");
+});
+$("evCancel").addEventListener("click",closeEvSheet);
+$("evSheetBg").addEventListener("click",e=>{if(e.target===$("evSheetBg"))closeEvSheet()});
+$("evPaste").addEventListener("click",async()=>{
+  let text; try{text=await navigator.clipboard.readText()}catch(e){openEvPaste("");return} // not allowed: paste by hand
+  const err=evApply(text); if(err)openEvPaste(err); else $("evMsg").scrollIntoView({block:"nearest"});
+});
+$("evPasteForm").addEventListener("submit",e=>{e.preventDefault();const err=evApply($("evPasteBox").value);if(err){$("evPasteErr").textContent=err;$("evPasteErr").hidden=false}else $("evPasteBg").hidden=true});
+$("evPasteCancel").addEventListener("click",()=>{$("evPasteBg").hidden=true});
+$("evPasteBg").addEventListener("click",e=>{if(e.target===$("evPasteBg"))$("evPasteBg").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("evPasteBg").hidden=true;if(evEditing)closeEvSheet()}});
+$("evUndo").addEventListener("click",()=>{if(!evUndoCopy)return;const now=events;events=evUndoCopy;if(!saveEvents()){events=now;return}evUndoCopy=null;evMsgText="";renderCal();toast("Undone")});
 $("calPrev").addEventListener("click",()=>shiftMonth(-1));
 $("calNext").addEventListener("click",()=>shiftMonth(1));
 $("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;current=b.dataset.day;renderTabs();renderSession()});
@@ -2003,6 +2180,7 @@ $("importFile").addEventListener("change",async e=>{
     sessions=Object.assign({},sessions,d.sessions); saveLocal();
     if(d.daily&&typeof d.daily==="object"){if(Array.isArray(d.daily.tpls)&&d.daily.tpls.length)dyTpls=d.daily.tpls;else if(Array.isArray(d.daily.tpl))dyTpls=dyFromOld(d.daily.tpl);dyTplSel=dyTpls[0].id;if(d.daily.dayTpl&&typeof d.daily.dayTpl==="object")dyDayTpl=Object.assign({},dyDayTpl,d.daily.dayTpl);if(d.daily.days&&typeof d.daily.days==="object")dyDays=Object.assign({},dyDays,d.daily.days);saveDaily()}
     if(Array.isArray(d.todos)){const ids=new Set(todos.map(t=>t.id));todos=todos.concat(d.todos.filter(t=>t&&t.id&&typeof t.text==="string"&&!ids.has(t.id)));saveTodos()}
+    if(Array.isArray(d.events)){const ids=new Set(events.map(x=>x.id));events=events.concat(d.events.map(evClean).filter(x=>x&&!ids.has(x.id)));saveEvents()}
     if(Array.isArray(d.acts)){const ids=new Set(acts.map(a=>a.id));acts=acts.concat(d.acts.filter(a=>a&&a.id&&!ids.has(a.id)));saveActs()}
     if(Array.isArray(d.stretchDays)){stretchDays=[...new Set([...stretchDays,...d.stretchDays])].sort();saveStretch()}
     if(d.goals&&typeof d.goals==="object"){goalState=Object.assign({},goalState,d.goals);saveGoals()}
